@@ -1,31 +1,76 @@
+
 from django.contrib import admin
-from .models import Product,Variation
+from .models import Product, Variation, ReviewRating
 
 
+# Product Admin
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('product_name', 'price', 'stock', 'category', 'is_available', 'modified_date',)
 
-    prepopulated_fields = {'slug': ('product_name',)}
+    list_display = (
+        'product_name',
+        'price',
+        'stock',
+        'category',
+        'is_available',
+        'modified_date',
+    )
+
+    prepopulated_fields = {
+        'slug': ('product_name',)
+    }
 
     search_fields = ('product_name',)
 
 
+# Variation Admin
 class VariationAdmin(admin.ModelAdmin):
-    list_display  = ('product','variation_category','variation_value','is_active',)
+
+    list_display = (
+        'product',
+        'variation_category',
+        'variation_value',
+        'is_active',
+    )
+
     list_editable = ('is_active',)
-    list_filter   = ('product','variation_category','variation_value')
+
+    list_filter = (
+        'product',
+        'variation_category',
+        'variation_value',
+    )
 
 
+# Review Rating Admin
+class ReviewRatingAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'subject',
+        'product',
+        'user',
+        'rating',
+        'status',
+        'created_at',
+        'updated_at',
+    )
+
+    list_editable = ('status',)
+
+    list_filter = (
+        'status',
+        'rating',
+        'created_at',
+    )
+
+    search_fields = (
+        'subject',
+        'review',
+        'user__email',
+        'product__product_name',
+    )
 
 
-
+# Register Models
 admin.site.register(Product, ProductAdmin)
-
 admin.site.register(Variation, VariationAdmin)
-
-
-
-
-
-
-
+admin.site.register(ReviewRating, ReviewRatingAdmin)
