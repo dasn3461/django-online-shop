@@ -1,0 +1,129 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-conten padding-y bg">
+
+    {% include 'includes/alerts.html' %}
+
+    <div class="container">
+        <div class="row">
+
+            {% include 'includes/dashboard_sidebar.html' %}
+
+            <main class="col-md-9">
+                <article class="card">
+
+                    <header class="card-header">
+                        <strong class="d-inline-block mr-3">Edit Your Profile</strong>
+                    </header>
+
+                    <div class="card-body">
+
+                        <!-- Profile Picture -->
+                        <div class="text-right mb-3">
+                            {% if userprofile.profile_picture %}
+                                <img src="{{ userprofile.profile_picture.url }}"
+                                     alt="Profile Picture"
+                                     width="100"
+                                     height="100"
+                                     style="border-radius:50%; object-fit:cover;">
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+
+                                <form action="{% url 'edit_profile' %}" method="POST" enctype="multipart/form-data">
+                                    {% csrf_token %}
+
+                                    {{ user_form.non_field_errors }}
+                                    {{ profile_form.non_field_errors }}
+
+                                    <!-- First Name & Last Name -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label>First Name</label>
+                                            {{ user_form.first_name }}
+                                            {{ user_form.first_name.errors }}
+                                        </div>
+
+                                        <div class="form-group col-md-6">
+                                            <label>Last Name</label>
+                                            {{ user_form.last_name }}
+                                            {{ user_form.last_name.errors }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Phone & Profile Picture -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label>Phone Number</label>
+                                            {{ user_form.phone_number }}
+                                            {{ user_form.phone_number.errors }}
+                                        </div>
+
+                                        <div class="form-group col-md-6">
+                                            <label>Profile Picture</label>
+                                            {{ profile_form.profile_picture }}
+                                            {{ profile_form.profile_picture.errors }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Address Line 1 -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label>Address Line 1</label>
+                                            {{ profile_form.address_line_1 }}
+                                            {{ profile_form.address_line_1.errors }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Address Line 2 -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label>Address Line 2</label>
+                                            {{ profile_form.address_line_2 }}
+                                            {{ profile_form.address_line_2.errors }}
+                                        </div>
+                                    </div>
+
+                                    <!-- City, Division & Country -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4">
+                                            <label>City</label>
+                                            {{ profile_form.city }}
+                                            {{ profile_form.city.errors }}
+                                        </div>
+
+                                        <div class="form-group col-md-4">
+                                            <label>Division</label>
+                                            {{ profile_form.division }}
+                                            {{ profile_form.division.errors }}
+                                        </div>
+
+                                        <div class="form-group col-md-4">
+                                            <label>Country</label>
+                                            {{ profile_form.country }}
+                                            {{ profile_form.country.errors }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Submit Button -->
+                                    <input type="submit" class="btn btn-primary" value="Submit">
+
+                                </form>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </article>
+            </main>
+
+        </div>
+    </div>
+
+</section>
+<!-- ========================= SECTION CONTENT END// ========================= -->
+{% endblock %}

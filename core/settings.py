@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,10 +21,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ovgaaeq2043n1#de&wtxqpl!qc4n_e6g#um2e7h62q7npbhh*f'
+SECRET_KEY = config('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default=True, cast=bool)#True
 
 ALLOWED_HOSTS = []
 
@@ -148,20 +149,17 @@ MESSAGE_TAGS = {
 #EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # SMTP configuration
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_HOST_USER = 'dasn3461@gmail.com'
-EMAIL_HOST_PASSWORD = 'xksr ystn ixaf puzp'
-EMAIL_USE_TLS = True
-
-
-
+EMAIL_HOST = config('EMAIL_HOST') 
+EMAIL_PORT = config('EMAIL_PORT', cast=int) 
+EMAIL_HOST_USER = config('EMAIL_HOST_USER') 
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD') 
+EMAIL_USE_TLS =  config('EMAIL_USE_TLS', cast=bool) 
 
 
 
 # SSLCommerz Configuration (Sandbox / Test Mode)
 SSLCOMMERZ = {
-    'store_id': 'core6aea2b376b07e',
-    'store_pass': 'V3KFmSh9W49q',
-    'issandbox': True,
+    'store_id': config('SSLCOMMERZ_STORE_ID'),
+    'store_pass': config('SSLCOMMERZ_STORE_PASS'),
+    'issandbox': config('SSLCOMMERZ_IS_SANDBOX', cast=bool),
 }

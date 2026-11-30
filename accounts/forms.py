@@ -1,5 +1,5 @@
 from django import forms
-from .models import Account
+from .models import Account, UserProfile
 
 
 class RegistrationForm(forms.ModelForm):
@@ -76,3 +76,57 @@ class RegistrationForm(forms.ModelForm):
             )
 
         return cleaned_data
+        
+        
+        
+        
+class UserForm(forms.ModelForm):
+    class Meta:
+        model = Account
+        fields = ('first_name', 'last_name', 'phone_number')
+
+        widgets = {
+            'first_name': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+            'last_name': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+            'phone_number': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+        }
+
+
+class UserProfileForm(forms.ModelForm):
+    profile_picture = forms.ImageField(
+        required=False,
+        error_messages={
+            'invalid': "Image file only"
+        },
+        widget=forms.FileInput(attrs={
+            'class': 'form-control',
+        })
+    )
+    class Meta:
+        model = UserProfile
+        fields = ('address_line_1', 'address_line_2', 'profile_picture', 'city', 'division', 'country')
+
+        widgets = {
+            'address_line_1': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+            'address_line_2': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+            'city': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+            'division': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+            'country': forms.TextInput(attrs={
+                'class': 'form-control',
+            }),
+        }
+        

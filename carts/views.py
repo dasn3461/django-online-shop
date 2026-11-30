@@ -13,33 +13,48 @@ def _cart_id(request):
     return cart
 
 
+
 def add_cart(request, product_id):
     current_user = request.user
-    product = Product.objects.get(id=product_id)
-    
-    # Get selected variations from POST data
+    product = get_object_or_404(Product, id=product_id)
+
+    # Get selected variations
     product_variation = []
+
     if request.method == 'POST':
-        for key, value in request.POST.items():
-            if key == 'csrfmiddlewaretoken':
-                continue
-            try:
-                variation = Variation.objects.get(
+
+        for category in ['color', 'size', 'storage']:
+
+            value = request.POST.get(category)
+
+            # Check whether this option is available for this product
+            if product.available_variations.filter(
+                variation_category=category,
+                variation_value__iexact=value,
+                is_active=True
+            ).exists():
+
+                variation, created = Variation.objects.get_or_create(
                     product=product,
-                    variation_category__iexact=key,
-                    variation_value__iexact=value
+                    variation_category=category,
+                    variation_value=value
                 )
+
                 product_variation.append(variation)
-            except Variation.DoesNotExist:
-                pass
+
+            elif product.available_variations.filter(
+                variation_category=category,
+                is_active=True
+            ).exists():
+                # Required option was not selected
+                return redirect(product.get_url())
 
     # Handle Cart (Get or Create)
-    try:
-        cart = Cart.objects.get(cart_id=_cart_id(request))
-    except Cart.DoesNotExist:
-        cart = Cart.objects.create(cart_id=_cart_id(request))
+    cart, created = Cart.objects.get_or_create(
+        cart_id=_cart_id(request)
+    )
 
-    # Determine filter query based on authentication status
+    # Determine cart item filter
     if current_user.is_authenticated:
         cart.user = current_user
         cart.save()
@@ -47,58 +62,42 @@ def add_cart(request, product_id):
     else:
         cart_item_filter = {'product': product, 'cart': cart}
 
-    # Check whether product already exists in cart
-    is_cart_item_exists = CartItem.objects.filter(**cart_item_filter).exists()
+    # Find existing cart item with same variations
+    cart_items = CartItem.objects.filter(**cart_item_filter)
 
-    if is_cart_item_exists:
-        cart_items = CartItem.objects.filter(**cart_item_filter)
+    selected_variation_ids = sorted([v.id for v in product_variation])
 
-        existing_variations_list = []
-        item_ids = []
+    cart_item = None
 
-        for item in cart_items:
-            existing_variations = item.variation.all()
-            existing_variations_list.append(list(existing_variations))
-            item_ids.append(item.id)
+    for item in cart_items:
+        existing_variation_ids = sorted(
+            list(item.variation.values_list('id', flat=True))
+        )
 
-        # Check whether selected variations already exist
-        if product_variation in existing_variations_list:
-            index = existing_variations_list.index(product_variation)
-            item_id = item_ids[index]
+        if selected_variation_ids == existing_variation_ids:
+            cart_item = item
+            break
 
-            get_kwargs = {'product': product, 'id': item_id}
-            if current_user.is_authenticated:
-                get_kwargs['user'] = current_user
-            else:
-                get_kwargs['cart'] = cart
+    # Update or Create Cart Item
+    if cart_item:
+        cart_item.quantity += 1
+        cart_item.save()
 
-            cart_item = CartItem.objects.get(**get_kwargs)
-            cart_item.quantity += 1
-            cart_item.save()
-        else:
-            create_kwargs = {'product': product, 'quantity': 1}
-            if current_user.is_authenticated:
-                create_kwargs['user'] = current_user
-            else:
-                create_kwargs['cart'] = cart
-
-            cart_item = CartItem.objects.create(**create_kwargs)
-            if product_variation:
-                cart_item.variation.add(*product_variation)
-            cart_item.save()
     else:
         create_kwargs = {'product': product, 'quantity': 1}
+
         if current_user.is_authenticated:
             create_kwargs['user'] = current_user
         else:
             create_kwargs['cart'] = cart
 
         cart_item = CartItem.objects.create(**create_kwargs)
+
         if product_variation:
             cart_item.variation.add(*product_variation)
-        cart_item.save()
 
     return redirect('cart')
+
 
 
 def cart(request, total=0, quantity=0, cart_item=None):

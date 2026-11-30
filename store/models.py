@@ -3,7 +3,15 @@ from category.models import Category
 from django.urls import reverse
 from accounts.models import Account
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.db.models import Avg,Count
+from django.db.models import Avg, Count
+
+
+# Variation Category Choices
+variation_category_choice = (
+    ('color', 'Color'),
+    ('size', 'Size'),
+    ('storage', 'Storage'),
+)
 
 
 # Product Model
@@ -17,6 +25,12 @@ class Product(models.Model):
     stock = models.IntegerField()
     is_available = models.BooleanField(default=True)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
+
+    available_variations = models.ManyToManyField(
+        'VariationOption',
+        blank=True
+    )
+
     created_date = models.DateTimeField(auto_now_add=True)
     modified_date = models.DateTimeField(auto_now=True)
 
@@ -25,20 +39,26 @@ class Product(models.Model):
 
     def get_url(self):
         return reverse('product_detail', args=[self.category.slug, self.slug])
-        
-    
+
     def averageReview(self):
-        reviews = ReviewRating.objects.filter(product=self,status=True).aggregate(average=Avg('rating'))
+        reviews = ReviewRating.objects.filter(
+            product=self,
+            status=True
+        ).aggregate(average=Avg('rating'))
+
         avg = 0
 
         if reviews['average'] is not None:
             avg = float(reviews['average'])
 
         return avg
-        
-    
+
     def countReview(self):
-        reviews = ReviewRating.objects.filter(product=self,status=True).aggregate(count=Count('id'))
+        reviews = ReviewRating.objects.filter(
+            product=self,
+            status=True
+        ).aggregate(count=Count('id'))
+
         count = 0
 
         if reviews['count'] is not None:
@@ -51,22 +71,22 @@ class Product(models.Model):
 class VariationManager(models.Manager):
 
     def colors(self):
-        return super(VariationManager, self).filter(
+        return self.filter(
             variation_category='color',
             is_active=True
         )
 
     def sizes(self):
-        return super(VariationManager, self).filter(
+        return self.filter(
             variation_category='size',
             is_active=True
         )
 
-
-variation_category_choice = (
-    ('color', 'color'),
-    ('size', 'size'),
-)
+    def storages(self):
+        return self.filter(
+            variation_category='storage',
+            is_active=True
+        )
 
 
 # Variation Model
@@ -109,3 +129,52 @@ class ReviewRating(models.Model):
 
     def __str__(self):
         return self.subject
+
+
+# Product Gallery Model
+class ProductGallery(models.Model):
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    image = models.ImageField(upload_to='store/products', max_length=255)
+
+    def __str__(self):
+        return self.product.product_name
+
+
+# Variation Option Manager
+class VariationOptionManager(models.Manager):
+
+    def colors(self):
+        return self.filter(
+            variation_category='color',
+            is_active=True
+        )
+
+    def sizes(self):
+        return self.filter(
+            variation_category='size',
+            is_active=True
+        )
+
+    def storages(self):
+        return self.filter(
+            variation_category='storage',
+            is_active=True
+        )
+
+
+# Default Variation Options
+class VariationOption(models.Model):
+
+    variation_category = models.CharField(
+        max_length=100,
+        choices=variation_category_choice
+    )
+
+    variation_value = models.CharField(max_length=100)
+    is_active = models.BooleanField(default=True)
+
+    objects = VariationOptionManager()
+
+    def __str__(self):
+        return f'{self.variation_category}: {self.variation_value}'
