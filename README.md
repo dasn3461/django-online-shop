@@ -53,6 +53,9 @@ SSLCommerz
 ### Home Page
 ![Home Page](screenshots/home_1.png)
 
+### Home Page 2
+![Home Page 2](screenshots/home_2.png)
+
 ### Store Page
 ![Store Page](screenshots/store.png)
 
