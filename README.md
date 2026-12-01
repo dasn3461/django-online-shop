@@ -48,6 +48,17 @@ JavaScript
 
 SSLCommerz
 
+## Screenshots
+
+### Home Page
+![Home Page](screenshots/home_1.png)
+
+### Store Page
+![Store Page](screenshots/store.png)
+
+### Product Details
+![Product Details](screenshots/product_detail.png)
+
 Project Setup
 
 1. Clone the Repository
