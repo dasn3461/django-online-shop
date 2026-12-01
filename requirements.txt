@@ -16,3 +16,4 @@ sqlparse==0.5.5
 sslcommerz-python==0.0.7
 tzdata==2026.2
 urllib3==2.8.0
+whitenoise==6.12.0
