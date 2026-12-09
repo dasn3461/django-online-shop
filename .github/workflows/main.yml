@@ -1,10 +1,8 @@
-name: Docker Build
+
+name: Docker Build and Push
 
 on:
   push:
-    branches: ["main"]
-
-  pull_request:
     branches: ["main"]
 
 jobs:
@@ -15,5 +13,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build Docker image
-        run: docker build -t django-online-shop .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            nayan3461/django-online-shop:latest
+            nayan3461/django-online-shop:${{ github.sha }}
