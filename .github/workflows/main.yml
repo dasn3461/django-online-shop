@@ -16,7 +16,7 @@ jobs:
       - name: Create test environment
         run: |
           cat > .env <<'EOF'
-          SECRET_KEY=test-secret-key-for-github-actions
+          SECRET_KEY=${{ secrets.DJANGO_SECRET_KEY }}
           DEBUG=False
           DB_NAME=testdb
           DB_USER=testuser
