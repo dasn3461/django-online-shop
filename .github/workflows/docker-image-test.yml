@@ -1,0 +1,92 @@
+name: Docker Hub Image Test
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/docker-image-test.yml"
+  workflow_dispatch:
+
+jobs:
+  image-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull Docker Hub Image
+        run: docker pull nayan3461/django-online-shop:latest
+
+      - name: Create Docker Network
+        run: docker network create image-test
+
+      - name: Start PostgreSQL
+        run: |
+          docker run -d \
+            --name db \
+            --network image-test \
+            --network-alias db \
+            -e POSTGRES_DB=testdb \
+            -e POSTGRES_USER=testuser \
+            -e POSTGRES_PASSWORD=testpassword \
+            postgres:18
+
+      - name: Wait for PostgreSQL
+        run: |
+          for i in {1..30}; do
+            if docker exec db pg_isready -U testuser -d testdb; then
+              break
+            fi
+            sleep 2
+          done
+
+          docker exec db psql -U testuser -d testdb \
+            -c "CREATE SCHEMA IF NOT EXISTS django;"
+
+      - name: Run Django Container
+        run: |
+          docker run -d \
+            --name web \
+            --network image-test \
+            -p 8000:8000 \
+            -e SECRET_KEY=test-secret-key \
+            -e DEBUG=False \
+            -e DB_NAME=testdb \
+            -e DB_USER=testuser \
+            -e DB_PASSWORD=testpassword \
+            -e DB_HOST=db \
+            -e DB_PORT=5432 \
+            -e DATABASE_URL= \
+            -e EMAIL_HOST=localhost \
+            -e EMAIL_PORT=587 \
+            -e EMAIL_HOST_USER=test@example.com \
+            -e EMAIL_HOST_PASSWORD=testpassword \
+            -e EMAIL_USE_TLS=False \
+            -e SSLCOMMERZ_STORE_ID=test \
+            -e SSLCOMMERZ_STORE_PASS=test \
+            -e SSLCOMMERZ_IS_SANDBOX=True \
+            nayan3461/django-online-shop:latest \
+            sh -c "python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:8000"
+
+      - name: Test Django Server
+        run: |
+          for i in {1..30}; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/ || true)
+            if [ "$CODE" -ge 200 ] && [ "$CODE" -lt 400 ]; then
+              echo "Django server is responding: $CODE"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs web
+          exit 1
+
+      - name: Show Container Status
+        if: always()
+        run: |
+          docker ps -a
+          docker logs web || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f web db || true
+          docker network rm image-test || true
